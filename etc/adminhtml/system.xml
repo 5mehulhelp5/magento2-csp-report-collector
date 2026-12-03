@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="mconnect" translate="label" sortOrder="900">
+            <label>M-Connect Media</label>
+        </tab>
+        <section id="mconnect_csp_report_collector" translate="label" type="text" sortOrder="120" showInDefault="1" showInWebsite="0" showInStore="0">
+            <class>separator-top</class>
+            <label>CSP Report Collector</label>
+            <tab>mconnect</tab>
+            <resource>Mconnect_CspReportCollector::config</resource>
+            <group id="general" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General</label>
+                <comment><![CDATA[The report endpoint is <code>/mcspreport/report/index</code> on your store domain. Either switch on the options under "Use This Endpoint as Report URI", or enter the full URL yourself in Stores &gt; Configuration &gt; Security &gt; Content Security Policy (CSP) &gt; Mode &gt; Report URI. Reports appear under System &gt; Tools &gt; CSP Reports.]]></comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When set to No, the endpoint answers 404, nothing is stored, the Report URI options below do nothing and the cron jobs do nothing.</comment>
+                </field>
+            </group>
+            <group id="report_uri" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Use This Endpoint as Report URI</label>
+                <comment>Adds report-uri and report-to to the CSP header Magento already sends, pointing at this module's endpoint. Applied only to pages where the Magento Report URI is empty, so a value you set yourself always wins. No configuration value is written. Flush the full page cache (and Varnish or your CDN) after changing this.</comment>
+                <field id="storefront" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Storefront Pages</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="admin" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Admin Pages</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="collect" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Limits and Filters</label>
+                <field id="max_body_kb" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Maximum Report Size (KB)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>Larger request bodies are refused with HTTP 413.</comment>
+                </field>
+                <field id="rate_limit" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Requests per IP per Minute</label>
+                    <validate>required-entry validate-digits</validate>
+                    <comment>Extra requests are answered but not stored. 0 means no limit. If the store sits behind a proxy or CDN that Magento does not trust, all reports share one IP address: raise this value or fix the client IP setup.</comment>
+                </field>
+                <field id="max_rows" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Maximum Stored Rows</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>When reached, only the counters of rows already stored go up. New combinations are dropped until old rows are purged.</comment>
+                </field>
+                <field id="own_domains_only" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Only Accept Reports for Store Domains</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Drops reports whose page is not on one of your store or admin base URL domains.</comment>
+                </field>
+                <field id="ignore_extensions" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Ignore Browser Extension Reports</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Drops reports for chrome-extension://, moz-extension:// and similar addresses. They come from shoppers' browser add-ons, not from your store.</comment>
+                </field>
+            </group>
+            <group id="alert" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>New Host on Checkout Alert</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>A cron job every 10 minutes emails you when a host is blocked on a checkout page for the first time.</comment>
+                </field>
+                <field id="recipients" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Send Alerts To</label>
+                    <comment>Comma separated email addresses. Empty means the General Contact email.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sender" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="checkout_paths" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Checkout Page Paths</label>
+                    <comment>Comma separated. A storefront page whose path contains one of these values counts as checkout.</comment>
+                </field>
+            </group>
+            <group id="log" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Storage</label>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Keep Reports For (Days)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>A daily cron job deletes rows not seen for this many days.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

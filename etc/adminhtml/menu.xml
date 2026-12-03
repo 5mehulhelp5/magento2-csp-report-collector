@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_CspReportCollector::reports" title="CSP Reports" translate="title" module="Mconnect_CspReportCollector" sortOrder="90" parent="Magento_Backend::system_tools" action="mconnect_cspreport/report/index" resource="Mconnect_CspReportCollector::reports"/>
+    </menu>
+</config>

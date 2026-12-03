@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_csp_report_collector>
+            <general>
+                <enabled>1</enabled>
+            </general>
+            <report_uri>
+                <storefront>0</storefront>
+                <admin>0</admin>
+            </report_uri>
+            <collect>
+                <max_body_kb>64</max_body_kb>
+                <rate_limit>60</rate_limit>
+                <max_rows>20000</max_rows>
+                <own_domains_only>1</own_domains_only>
+                <ignore_extensions>1</ignore_extensions>
+            </collect>
+            <alert>
+                <enabled>1</enabled>
+                <recipients/>
+                <sender>general</sender>
+                <checkout_paths>/checkout</checkout_paths>
+            </alert>
+            <log>
+                <retention_days>30</retention_days>
+            </log>
+        </mconnect_csp_report_collector>
+    </default>
+</config>

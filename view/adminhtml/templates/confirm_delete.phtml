@@ -1,0 +1,36 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\CspReportCollector\ViewModel\HostDetail $viewModel */
+$viewModel = $block->getData('view_model');
+$all = $viewModel->isDeleteAll();
+$host = $viewModel->getHost();
+$count = $all ? $viewModel->countAll() : $viewModel->countRows();
+?>
+<?php if (!$all && $host === ''): ?>
+    <div class="message message-error">
+        <div><?= $escaper->escapeHtml(__('No host given.')) ?></div>
+    </div>
+    <p><a href="<?= $escaper->escapeUrl($viewModel->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Back to CSP Reports')) ?></a></p>
+<?php else: ?>
+    <div class="message message-warning">
+        <div>
+            <?php if ($all): ?>
+                <?= $escaper->escapeHtml(__('Delete all %1 CSP report rows? This cannot be undone.', $count)) ?>
+            <?php else: ?>
+                <?= $escaper->escapeHtml(__('Delete %1 CSP report rows for %2? This cannot be undone. If the browser keeps blocking this host, new reports will arrive and, on checkout, a new alert email will be sent.', $count, $host)) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <form method="post" action="<?= $escaper->escapeUrl($viewModel->getDeleteActionUrl()) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+        <input type="hidden" name="confirm" value="1"/>
+        <?php if ($all): ?>
+            <input type="hidden" name="all" value="1"/>
+        <?php else: ?>
+            <input type="hidden" name="host" value="<?= $escaper->escapeHtmlAttr($host) ?>"/>
+        <?php endif; ?>
+        <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Yes, delete')) ?></span></button>
+        &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Cancel')) ?></a>
+    </form>
+<?php endif; ?>

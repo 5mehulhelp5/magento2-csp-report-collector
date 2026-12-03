@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="mconnect_csp_report_collector_new_host" label="CSP Report Collector: New Blocked Host on Checkout" file="new_checkout_host.html" type="html" module="Mconnect_CspReportCollector" area="adminhtml"/>
+</config>

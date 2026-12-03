@@ -1,0 +1,31 @@
+{
+    "mconnect_csp_report": {
+        "column": {
+            "entity_id": true,
+            "report_key": true,
+            "area": true,
+            "directive": true,
+            "blocked_host": true,
+            "blocked_url": true,
+            "document_host": true,
+            "document_path": true,
+            "source_file": true,
+            "line_number": true,
+            "disposition": true,
+            "is_checkout": true,
+            "alert_state": true,
+            "hit_count": true,
+            "first_seen_at": true,
+            "last_seen_at": true
+        },
+        "index": {
+            "MCONNECT_CSP_REPORT_BLOCKED_HOST": true,
+            "MCONNECT_CSP_REPORT_LAST_SEEN_AT": true,
+            "MCONNECT_CSP_REPORT_IS_CHECKOUT_ALERT_STATE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MCONNECT_CSP_REPORT_REPORT_KEY": true
+        }
+    }
+}

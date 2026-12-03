@@ -1,0 +1,82 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\CspReportCollector\ViewModel\HostDetail $viewModel */
+$viewModel = $block->getData('view_model');
+$host = $viewModel->getHost();
+$rows = $viewModel->getRows();
+$count = $viewModel->countRows();
+$snippet = $viewModel->getSnippet();
+$unmapped = $viewModel->getUnmappedDirectives();
+?>
+<p>
+    <a href="<?= $escaper->escapeUrl($viewModel->getBackUrl()) ?>"><?= $escaper->escapeHtml(__('Back to CSP Reports')) ?></a>
+    <?php if ($viewModel->canDelete() && $count > 0): ?>
+        &nbsp;|&nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getConfirmDeleteUrl()) ?>"><?= $escaper->escapeHtml(__('Delete the reports for this host')) ?></a>
+    <?php endif; ?>
+</p>
+
+<h2><?= $escaper->escapeHtml(__('csp_whitelist.xml entry')) ?></h2>
+<?php if ($viewModel->isKeyword()): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('"%1" is not a host. The browser blocked inline code, eval() or a similar construct. A host entry cannot allow it. Move the code into a JavaScript file, render it with Magento\Framework\View\Helper\SecureHtmlRenderer so it gets a nonce, or add a sha256 hash entry (type="hash") for that exact script. Allowing unsafe-inline on checkout undoes the protection that Magento 2.4.7 added.', $host)) ?></div>
+    </div>
+<?php elseif ($snippet === ''): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('No host entry can be built for the reported directives.')) ?></div>
+    </div>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('Check that you know and trust this host first. If you do, a developer adds this to etc/csp_whitelist.xml of a custom module (merge it into the file if one exists), then runs bin/magento cache:flush. Do not whitelist a host nobody on your team recognises.')) ?></p>
+    <textarea class="admin__control-textarea" rows="<?= (int)min(30, substr_count($snippet, "\n") + 2) ?>" cols="100" readonly="readonly" aria-label="<?= $escaper->escapeHtmlAttr(__('csp_whitelist.xml entry')) ?>"><?= $escaper->escapeHtml($snippet) ?></textarea>
+<?php endif; ?>
+<?php if ($unmapped && !$viewModel->isKeyword()): ?>
+    <p><?= $escaper->escapeHtml(__('Not covered by csp_whitelist.xml: %1. These directives are not fetch directives that Magento accepts in csp_whitelist.xml.', implode(', ', $unmapped))) ?></p>
+<?php endif; ?>
+
+<h2><?= $escaper->escapeHtml(__('Reports (%1)', $count)) ?></h2>
+<?php if ($count > count($rows)): ?>
+    <p><?= $escaper->escapeHtml(__('Showing the %1 most recent rows.', count($rows))) ?></p>
+<?php endif; ?>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Directive')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Area')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Page')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Blocked URL (sample)')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Source file and line')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Mode')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Hits')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('First seen')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last seen')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$rows): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No reports for this host.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml((string)$row['directive']) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row['area']) ?></td>
+                    <td style="word-break: break-all;">
+                        <?= $escaper->escapeHtml((string)$row['document_host'] . (string)$row['document_path']) ?>
+                        <?php if ((int)$row['is_checkout'] === 1): ?>
+                            <span class="grid-severity-critical"><span><?= $escaper->escapeHtml(__('Checkout')) ?></span></span>
+                        <?php endif; ?>
+                    </td>
+                    <td style="word-break: break-all;"><?= $escaper->escapeHtml((string)$row['blocked_url']) ?></td>
+                    <td style="word-break: break-all;"><?= $escaper->escapeHtml((string)$row['source_file'] . ($row['line_number'] !== null ? ':' . (int)$row['line_number'] : '')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row['disposition'] === 'report' ? __('report only') : ((string)$row['disposition'] === 'enforce' ? __('blocked') : '')) ?></td>
+                    <td><?= (int)$row['hit_count'] ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['first_seen_at'])) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['last_seen_at'])) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>

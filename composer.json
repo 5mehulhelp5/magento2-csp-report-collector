@@ -1,0 +1,22 @@
+{
+    "name": "mconnect/module-csp-report-collector",
+    "description": "Receives Content Security Policy violation reports inside Magento 2, groups them by blocked host, shows them in the admin with a ready csp_whitelist.xml entry, and emails you when a new host is blocked on checkout.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "version": "1.0.0",
+    "keywords": ["magento", "magento2", "security", "csp", "content-security-policy", "pci"],
+    "homepage": "https://www.mconnectmedia.com/magento-2-csp-report-collector.html",
+    "require": {
+        "php": ">=7.4",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*",
+        "magento/module-csp": "*",
+        "magento/module-email": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Mconnect\\CspReportCollector\\": ""}
+    }
+}

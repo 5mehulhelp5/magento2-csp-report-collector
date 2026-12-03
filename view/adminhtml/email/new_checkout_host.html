@@ -1,0 +1,11 @@
+<!--@subject {{trans "CSP blocked %host_count new host(s) on checkout" host_count=$host_count}} @-->
+<!--@vars {
+"var host_count":"Number of New Hosts",
+"var hosts":"Hosts With Directive and Page"
+} @-->
+
+<p>{{trans "Shoppers' browsers reported that your Content Security Policy blocked a host on a checkout page for the first time."}}</p>
+
+<p style="font-family: monospace;">{{var hosts|escape|nl2br}}</p>
+
+<p>{{trans "If the host belongs to a payment provider, tag or service you added on purpose, ask your developer to whitelist it. The ready csp_whitelist.xml entry is under System > Tools > CSP Reports. If nobody on your team knows the host, treat it as a possible card skimmer and have the store checked."}}</p>

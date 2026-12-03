@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_csp_report" resource="default" engine="innodb" comment="M-Connect CSP Violation Reports">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="report_key" nullable="false" length="40" default="" comment="SHA-1 of area, directive, host and page path"/>
+        <column xsi:type="varchar" name="area" nullable="false" length="16" default="storefront" comment="storefront or admin"/>
+        <column xsi:type="varchar" name="directive" nullable="false" length="64" default="" comment="Violated Directive"/>
+        <column xsi:type="varchar" name="blocked_host" nullable="false" length="255" default="" comment="Blocked Host or Keyword"/>
+        <column xsi:type="varchar" name="blocked_url" nullable="false" length="1024" default="" comment="Sample Blocked URL Without Query"/>
+        <column xsi:type="varchar" name="document_host" nullable="false" length="255" default="" comment="Page Host"/>
+        <column xsi:type="varchar" name="document_path" nullable="false" length="255" default="" comment="Page Path Without Query"/>
+        <column xsi:type="varchar" name="source_file" nullable="false" length="1024" default="" comment="Source File Without Query"/>
+        <column xsi:type="int" name="line_number" unsigned="true" nullable="true" identity="false" comment="Line Number"/>
+        <column xsi:type="varchar" name="disposition" nullable="false" length="16" default="" comment="enforce or report"/>
+        <column xsi:type="smallint" name="is_checkout" unsigned="true" nullable="false" identity="false" default="0" comment="Page Is Checkout"/>
+        <column xsi:type="smallint" name="alert_state" unsigned="true" nullable="false" identity="false" default="0" comment="0 Pending 1 Handled"/>
+        <column xsi:type="int" name="hit_count" unsigned="true" nullable="false" identity="false" default="1" comment="Hits"/>
+        <column xsi:type="timestamp" name="first_seen_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="First Seen (UTC)"/>
+        <column xsi:type="timestamp" name="last_seen_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Last Seen (UTC)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MCONNECT_CSP_REPORT_REPORT_KEY">
+            <column name="report_key"/>
+        </constraint>
+        <index referenceId="MCONNECT_CSP_REPORT_BLOCKED_HOST" indexType="btree">
+            <column name="blocked_host"/>
+        </index>
+        <index referenceId="MCONNECT_CSP_REPORT_LAST_SEEN_AT" indexType="btree">
+            <column name="last_seen_at"/>
+        </index>
+        <index referenceId="MCONNECT_CSP_REPORT_IS_CHECKOUT_ALERT_STATE" indexType="btree">
+            <column name="is_checkout"/>
+            <column name="alert_state"/>
+        </index>
+    </table>
+</schema>

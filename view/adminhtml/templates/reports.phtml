@@ -1,0 +1,128 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\CspReportCollector\ViewModel\Reports $viewModel */
+$viewModel = $block->getData('view_model');
+$filters = $viewModel->getFilters();
+$total = $viewModel->getTotal();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$rows = $viewModel->getRows();
+$status = $viewModel->getReportUriStatus();
+?>
+<?php if (!$viewModel->isModuleEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('CSP Report Collector is disabled. The endpoint answers 404 and no reports are stored.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Open the settings')) ?></a></div>
+    </div>
+<?php endif; ?>
+
+<div class="admin__fieldset-wrapper-content">
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Storefront endpoint')) ?></th>
+            <td><code><?= $escaper->escapeHtml($viewModel->getStorefrontEndpoint()) ?></code></td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Admin endpoint')) ?></th>
+            <td><code><?= $escaper->escapeHtml($viewModel->getAdminEndpoint()) ?></code></td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Storefront reports go to')) ?></th>
+            <td><?= $escaper->escapeHtml($status['storefront'] !== '' ? $status['storefront'] : __('nowhere (Report URI is empty)')) ?></td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Checkout reports go to')) ?></th>
+            <td><?= $escaper->escapeHtml($status['checkout']) ?></td>
+        </tr>
+        <tr>
+            <th><?= $escaper->escapeHtml(__('Admin reports go to')) ?></th>
+            <td><?= $escaper->escapeHtml($status['admin'] !== '' ? $status['admin'] : __('nowhere (Report URI is empty)')) ?></td>
+        </tr>
+        </tbody>
+    </table>
+    <p><?= $escaper->escapeHtml(__('Values are read at default scope. To send reports here, switch on "Use This Endpoint as Report URI" in the module settings, or paste an endpoint above into Stores > Configuration > Security > Content Security Policy (CSP) > Mode > Report URI.')) ?>
+        <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Module settings')) ?></a></p>
+</div>
+
+<form method="get" action="<?= $escaper->escapeUrl($viewModel->getFilterAction()) ?>" class="admin__data-grid-header">
+    <label for="mcsp-host"><?= $escaper->escapeHtml(__('Host contains')) ?></label>
+    <input type="text" id="mcsp-host" name="host" class="admin__control-text" value="<?= $escaper->escapeHtmlAttr($filters['host']) ?>"/>
+    <label for="mcsp-area"><?= $escaper->escapeHtml(__('Area')) ?></label>
+    <select id="mcsp-area" name="area" class="admin__control-select">
+        <?php foreach (['' => __('All'), 'storefront' => __('Storefront'), 'admin' => __('Admin')] as $value => $label): ?>
+            <option value="<?= $escaper->escapeHtmlAttr((string)$value) ?>"<?= $filters['area'] === (string)$value ? ' selected="selected"' : '' ?>><?= $escaper->escapeHtml($label) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <label>
+        <input type="checkbox" name="checkout" value="1"<?= $filters['checkout'] === '1' ? ' checked="checked"' : '' ?>/>
+        <?= $escaper->escapeHtml(__('Checkout pages only')) ?>
+    </label>
+    <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Filter')) ?></span></button>
+    &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getFilterAction()) ?>"><?= $escaper->escapeHtml(__('Reset')) ?></a>
+    &nbsp;|&nbsp;<?= $escaper->escapeHtml(__('%1 blocked hosts', $total)) ?>
+    <?php if ($viewModel->canDelete() && $total > 0): ?>
+        &nbsp;|&nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getDeleteAllUrl()) ?>"><?= $escaper->escapeHtml(__('Delete all reports')) ?></a>
+    <?php endif; ?>
+</form>
+
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Blocked host')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Directives')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Area')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Pages')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Hits')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('First seen')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last seen')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Checkout')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$rows): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No CSP reports received yet.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <?php $host = (string)$row['blocked_host']; ?>
+                <tr>
+                    <td><strong><?= $escaper->escapeHtml($host) ?></strong></td>
+                    <td><?= $escaper->escapeHtml((string)$row['directives']) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$row['areas']) ?></td>
+                    <td><?= (int)$row['pages'] ?></td>
+                    <td><?= (int)$row['hits'] ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['first_seen'])) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['last_seen'])) ?></td>
+                    <td>
+                        <?php if ((int)$row['checkout'] === 1): ?>
+                            <span class="grid-severity-critical"><span><?= $escaper->escapeHtml(__('Yes')) ?></span></span>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml(__('No')) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td><a href="<?= $escaper->escapeUrl($viewModel->getViewUrl($host)) ?>"><?= $escaper->escapeHtml(__('Details and csp_whitelist.xml entry')) ?></a></td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

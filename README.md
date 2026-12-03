@@ -28,19 +28,25 @@ PCI DSS 4.0.1 also asks you to know which scripts run on payment pages. Reports 
 Errors are caught and written to `var/log/csp_report_collector.log`. The endpoint never touches your storefront pages: it is a separate request the browser sends in the background.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Csp Report Collector for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Csp Report Collector for Magento 2: Csp reports grid](docs/csp-reports-grid.png)
-*Csp reports grid*
+![Csp Report Collector for Magento 2: One line per blocked host](docs/csp-reports-grid.png)
+*One line per blocked host* Browser CSP reports land in your own database, grouped by host with the directive, pages, hits and dates. Hosts blocked on checkout are marked, since that is where a card skimmer would load.
 
-![Csp Report Collector for Magento 2: Csp host details whitelist](docs/csp-host-details-whitelist.png)
-*Csp host details whitelist*
+![Csp Report Collector for Magento 2: Host details and a ready whitelist entry](docs/csp-host-details-whitelist.png)
+*Host details and a ready whitelist entry* See the blocked URL, the page and the script that tried to load it. If the host is yours, a developer can copy the csp_whitelist.xml entry as it is.
 
-![Csp Report Collector for Magento 2: Csp checkout filter](docs/csp-checkout-filter.png)
-*Csp checkout filter*
+![Csp Report Collector for Magento 2: Only hosts blocked on checkout](docs/csp-checkout-filter.png)
+*Only hosts blocked on checkout* Tick Checkout pages only to see the hosts that tried to load on checkout. An unknown host here deserves a look the same day.
 
-![Csp Report Collector for Magento 2: Csp settings](docs/csp-settings.png)
-*Csp settings*
+![Csp Report Collector for Magento 2: Settings](docs/csp-settings.png)
+*Settings* Switch on this endpoint as the Report URI for storefront or admin pages, without editing any CSP config yourself. Size, rate and storage limits keep the table small.
 
 ![Csp Report Collector for Magento 2, step by step](docs/flow.gif)
 
